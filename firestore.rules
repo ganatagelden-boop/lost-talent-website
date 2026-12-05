@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profilePath(uid) {
+      return /databases/$(database)/documents/profiles/$(uid);
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && exists(profilePath(request.auth.uid))
+        && get(profilePath(request.auth.uid)).data.role == role;
+    }
+
+    function validProfile() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'role', 'name', 'createdAt', 'visible', 'hasSkills', 'skills', 'ev', 'field'
+        ])
+        && data.keys().hasAll([
+          'role', 'name', 'createdAt', 'visible', 'hasSkills', 'skills', 'ev'
+        ])
+        && data.role in [0, 1]
+        && data.name is string
+        && data.name.size() <= 60
+        && data.createdAt is int
+        && data.visible is bool
+        && data.hasSkills is bool
+        && data.skills is map
+        && data.ev is map
+        && (!data.keys().hasAny(['field']) || data.field is string)
+        && (data.visible || (data.name == '' && data.skills.size() == 0 && data.ev.size() == 0));
+    }
+
+    function jobExistsAndOpen(jobId, companyId) {
+      return exists(/databases/$(database)/documents/jobs/$(jobId))
+        && get(/databases/$(database)/documents/jobs/$(jobId)).data.status == 'open'
+        && get(/databases/$(database)/documents/jobs/$(jobId)).data.ownerId == companyId;
+    }
+
+    match /profiles/{uid} {
+      allow read: if signedIn()
+        && (request.auth.uid == uid
+          || hasRole(2)
+          || (hasRole(1) && resource.data.role == 0 && resource.data.visible == true));
+      allow create: if signedIn() && request.auth.uid == uid && validProfile();
+      allow update: if hasRole(2)
+        || (signedIn()
+          && request.auth.uid == uid
+          && resource.data.role in [0, 1]
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validProfile());
+      allow delete: if hasRole(2);
+    }
+
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow create: if hasRole(1)
+        && request.resource.data.keys().hasOnly([
+          'title', 'skills', 'company', 'ownerId', 'status', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() >= 2
+        && request.resource.data.skills.size() <= 8
+        && request.resource.data.company is string
+        && request.resource.data.company.size() <= 60
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt is int;
+      allow update: if hasRole(2)
+        || (hasRole(1)
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['open', 'closed']);
+      allow delete: if hasRole(2)
+        || (hasRole(1) && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /applications/{applicationId} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid
+          || (hasRole(1) && resource.data.companyId == request.auth.uid)
+          || hasRole(2));
+      allow create: if signedIn()
+        && hasRole(0)
+        && request.resource.data.keys().hasOnly([
+          'jobId', 'uid', 'companyId', 'name', 'skills', 'ev', 'stage', 'createdAt'
+        ])
+        && request.resource.data.jobId is string
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.companyId is string
+        && jobExistsAndOpen(request.resource.data.jobId, request.resource.data.companyId)
+        && request.resource.data.name is string
+        && request.resource.data.skills is map
+        && request.resource.data.ev is map
+        && request.resource.data.stage == 0
+        && request.resource.data.createdAt is int;
+      allow update: if hasRole(2)
+        || (hasRole(1)
+          && resource.data.companyId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stage'])
+          && request.resource.data.stage in [0, 1, 2, 3]);
+      allow delete: if hasRole(2)
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /data/users/{uid}/state {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

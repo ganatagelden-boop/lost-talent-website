@@ -89,6 +89,8 @@ main{padding-top:26px}
 .ck.done span{text-decoration:line-through;color:var(--mute)}
 .ph-step{border-inline-start:4px solid var(--acc)}
 .empty{text-align:center;padding:36px 16px;color:var(--mute)}
+#firebaseNotice{max-width:1160px;margin:12px auto;padding:0 18px}
+#firebaseNotice .card{border-color:var(--warn)}
 .cmp td:first-child,.cmp th:first-child{color:var(--mute);width:26%;white-space:nowrap}
 select.sl{margin:0}
 footer{max-width:1160px;margin:auto;padding:0 18px 40px;color:var(--mute);font-size:.85rem}
@@ -96,7 +98,7 @@ footer{max-width:1160px;margin:auto;padding:0 18px 40px;color:var(--mute);font-s
 </style></head><body>
 <header><div class="bar"><a class="logo" href="#home"><i></i>LOST TALENT</a><nav id="nav"></nav>
 <button class="ib" id="th" aria-label="Theme">◐</button><button class="ib" id="lg">EN</button></div></header>
-<main id="app"></main><div id="ld"></div>
+<div id="firebaseNotice" role="status" aria-live="polite"></div><main id="app"></main><div id="ld"></div>
 <div id="cb"><div id="cp" role="dialog" aria-label="Chat"><div id="ch"></div><div id="cm" aria-live="polite"></div><div id="cq"></div><div id="cs"><input id="ci" aria-label="message"><button id="cg">➤</button></div></div><button id="cf" aria-label="Chat">💬</button></div>
 <script>
 var L="ar",R="home",blind=false;
@@ -109,7 +111,7 @@ st:["قيد المراجعة","مقابلة","مقبول","مرفوض"],status:"
 users:"المستخدمون",cos:"الشركات",jb:"الوظائف",apps:"الطلبات",hires:"التعيينات",
 cmp:"المرشحون حسب المطابقة",blind:"التقييم الأعمى (إخفاء الهوية)",name:"الاسم",skill:"المهارات",ev:"الدليل",
 hid:"مهارات خفية",hidx:"قاد فريق من 5 في مشروع التخرج ← قيادة الفريق",hidy:"نظّم هاكاثون جامعي ← إدارة المشاريع",
-email:"اسم المستخدم أو البريد",pass:"كلمة المرور",role:"نوع الحساب",r1:"باحث عن عمل",r2:"شركة",r3:"أدمن",
+email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",r1:"باحث عن عمل",r2:"شركة",r3:"أدمن",
 e404:"الصفحة غير موجودة",e500:"حدث خطأ في الخادم",back:"العودة للرئيسية",chat:"مساعد المسار المهني",
 road:"خارطة التعلم",note:"القرار النهائي للتوظيف بيد الإنسان دائمًا."},
 en:{home:"Home",how:"How it works",jobs:"Jobs",cand:"Candidate",comp:"Company",admin:"Admin",ai:"AI Analysis",login:"Login",
@@ -120,7 +122,7 @@ st:["In review","Interview","Accepted","Rejected"],status:"Application status",r
 users:"Users",cos:"Companies",jb:"Jobs",apps:"Applications",hires:"Hires",
 cmp:"Candidates by match",blind:"Blind recruitment (hide identity)",name:"Name",skill:"Skills",ev:"Evidence",
 hid:"Hidden skills",hidx:"Led a team of 5 on graduation project → Leadership",hidy:"Organised a campus hackathon → Project management",
-email:"Username or email",pass:"Password",role:"Account type",r1:"Job seeker",r2:"Company",r3:"Admin",
+email:"Email address",pass:"Password",role:"Account type",r1:"Job seeker",r2:"Company",r3:"Admin",
 e404:"Page not found",e500:"Server error",back:"Back home",chat:"Career assistant",
 road:"Learning roadmap",note:"The final hiring decision is always human."}};
 var J=[["Python Developer","DataCo",86,["Python","Flask","SQL"],["Docker"]],["Data Analyst","Nile Labs",74,["Pandas","SQL","Charts"],["Power BI"]],["Frontend Developer","Pixel",61,["JavaScript","CSS"],["React","TypeScript"]],["UI/UX Designer","Studio Nova",58,["Figma","Wireframing"],["User research"]],["Project Coordinator","BuildIt",55,["Planning","Communication"],["Agile"]],["Digital Marketer","Reach",52,["Content","Social media"],["SEO","Analytics"]]];
@@ -153,9 +155,7 @@ r:{job:"Best fit now: Python Developer at 86%. Only Docker is missing. Next: Dat
 var KW={job:/وظيف|job|fit|تناسب/i,skill:/مهار|skill|أطور|اطور|learn|course|كورس/i,iv:/مقابل|interview/i,cv:/cv|سيرة|سيرتي/i},cOK=0;
 function cadd(c,x){var m=document.getElementById("cm"),e=document.createElement("div");e.className="m "+c;if(x)e.textContent=x;m.appendChild(e);m.scrollTop=m.scrollHeight;return e}
 function localReply(x){var k="def";for(var n in KW)if(KW[n].test(x)){k=n;break}return CB[L].r[k]}
-function ask(q){q=(q||"").trim().slice(0,500);if(!q)return;cadd("u",q);var d=cadd("b");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
- api('/chat',{method:'POST',body:{message:q,lang:L}}).then(function(r){d.textContent=r.reply}).catch(function(e){
-  if(e.status&&e.status<500){d.textContent=em(e)}else{d.textContent=localReply(q)}}).then(function(){document.getElementById("cm").scrollTop=1e5})}
+function ask(q){q=(q||"").trim().slice(0,500);if(!q)return;cadd("u",q);var d=cadd("b");d.textContent=localReply(q);document.getElementById("cm").scrollTop=1e5}
 function cl(){document.getElementById("ch").textContent="🤖 "+CB[L].t;document.getElementById("ci").placeholder=CB[L].ph;
  document.getElementById("cq").innerHTML=CB[L].q.map(function(q,i){return '<button data-i="'+i+'">'+q+'</button>'}).join("");
  if(!cOK){cOK=1;cadd("b",CB[L].hi)}}
@@ -166,23 +166,12 @@ document.getElementById("ci").onkeydown=function(e){if(e.key=="Enter"){ask(this.
 var U=null,reg=0,CVD=null,DS=newDS();
 function newDS(){return{i:0,sc:{},n:0,a:[]}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function api(path,opt){opt=opt||{};var o={method:opt.method||'GET',credentials:'same-origin',headers:{}};
- if(o.method!='GET')o.headers['X-Requested-With']='fetch';
- if(opt.body instanceof FormData){o.body=opt.body}else if(opt.body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(opt.body)}
- return fetch('/api'+path,o).then(function(r){return r.json().catch(function(){return null}).then(function(d){
-  if(!d||typeof d!='object')throw new Error('offline');
-  if(!r.ok){if(!d.error)throw new Error('offline');var e=new Error(d.error);e.status=r.status;
-   if(r.status==401&&path!='/login'&&U){U=null;DS=newDS();CVD=null;location.hash='login'}
-   throw e}
-  return d})})}
 var EM={invalid_email:['اسم المستخدم 3 أحرف على الأقل وبدون مسافات','Username needs 3+ characters, no spaces'],weak_password:['كلمة المرور 6 أحرف على الأقل','Password needs 6+ characters'],
  exists:['اسم المستخدم مستخدم بالفعل','Username already taken'],bad_credentials:['اسم المستخدم أو كلمة المرور غير صحيحة','Wrong username or password'],
  admin_forbidden:['لا يمكن إنشاء حساب أدمن من هنا','Admin accounts cannot be created here'],too_many:['محاولات كثيرة، جرّب بعد قليل','Too many attempts, try again later'],
  unsupported:['نوع الملف غير مدعوم','Unsupported file type'],too_large:['الملف أكبر من 5MB','File exceeds 5MB'],forbidden:['غير مسموح لهذا الحساب','Not allowed for this account']};
 function em(e){var m=EM[e&&e.message];return(m?x(m[0],m[1]):e&&e.status?x('حدث خطأ في الخادم','Server error'):x('تعذّر الاتصال بالخادم','Cannot reach the server'))+' ✗'}
-function loadLatest(){return Promise.all([
- api('/discover/latest').then(function(r){if(r.result){DS=newDS();DS.res=r.result;DS.fin=1}}).catch(function(){}),
- api('/cv/latest').then(function(r){CVD=r.cv}).catch(function(){})])}
+function loadLatest(){return Promise.resolve()}
 function x(a,e){return L=='ar'?a:e}
 var CR={dev:['مطور برمجيات','Software Developer',['Docker','Git','Testing']],data:['محلل بيانات','Data Analyst',['SQL','Power BI','Statistics']],design:['مصمم UI/UX','UI/UX Designer',['Figma','User research','Prototyping']],mgmt:['منسق مشاريع','Project Coordinator',['Agile','Planning','Communication']],mkt:['مسوّق رقمي','Digital Marketer',['SEO','Content writing','Analytics']]};
 var QS=[
@@ -195,21 +184,9 @@ var QS=[
 ['إنجاز تفتخر بيه','An achievement you are proud of',[['تطبيق أو موقع شغال','A working app or site','dev','design'],['قرار اتبنى على تحليلي','A decision built on my analysis','data','mgmt'],['تصميم الناس بتحبه','A design people love','design','mkt'],['مشروع أو حملة اتسلمت في وقتها','A campaign or project delivered on time','mgmt','mkt']]],
 ['بيئة الشغل المفضلة','Preferred work environment',[['هادية وتركيز عميق','Quiet, deep focus','dev','data'],['أرقام وتقارير','Numbers and reports','data','mgmt'],['إبداعية ومرنة','Creative and flexible','design','mkt'],['ديناميكية وتواصل مع ناس','Dynamic, lots of people','mgmt','mkt']]]];
 V.login=function(){return `<p class='mute' style='text-align:center'>${t('tag')}</p><div class='card' style='max-width:420px;margin:auto'><h2>${reg?x('إنشاء حساب','Create account'):t('login')}</h2><label>${t('email')}<input id='le' type='text' autocomplete='username' autocapitalize='none' spellcheck='false'></label><label>${t('pass')}<input id='lp' type='password' autocomplete='current-password'></label><label>${t('role')}<select id='lr'><option value='0'>${t('r1')}<option value='1'>${t('r2')}<option value='2'>${t('r3')}</select></label><button class='btn' onclick='doLogin()'>${reg?x('سجّل','Sign up'):t('login')}</button> <button class='btn alt' onclick='reg=!reg;go()'>${reg?t('login'):x('حساب جديد','New account')}</button></div>`};
-function doLogin(){var e=document.getElementById('le').value.trim(),p=document.getElementById('lp').value,r=+document.getElementById('lr').value;
- if(e.length<3||/\s/.test(e))return toast(x('اسم المستخدم 3 أحرف على الأقل وبدون مسافات ✗','Username needs 3+ characters, no spaces ✗'));
- if(p.length<6)return toast(x('كلمة المرور 6 أحرف على الأقل ✗','Password needs 6+ characters ✗'));
- api(reg?'/register':'/login',{method:'POST',body:{email:e,password:p,role:r}}).then(function(d){if(!d.user)throw new Error('offline');U=d.user;DS=newDS();CVD=null;return loadLatest()}).then(function(){
-  toast(reg?x('تم إنشاء الحساب ✓','Account created ✓'):x('تم تسجيل الدخول ✓','Signed in ✓'));location.hash=['choose','comp','admin'][U.role]}).catch(function(err){
-  if(err&&!err.status){U={email:e,role:r,demo:1};DS=newDS();CVD=null;toast(x('وضع تجريبي: الخادم غير متصل، البيانات لن تُحفظ','Demo mode: server offline, data will not be saved'));location.hash=['choose','comp','admin'][r]}
-  else toast(em(err))})}
+function doLogin(){toast(x('يتم تحميل خدمة الحسابات. أعد المحاولة بعد لحظات.','Account service is loading. Try again in a moment.'))}
 V.choose=function(){return `<h2>${x('إزاي تحب تبدأ؟','How do you want to start?')}</h2><p class='mute'>${x('ارفع سيرتك الذاتية، أو لو معندكش CV اكتشف موهبتك.','Upload your CV, or if you have none, discover your talent.')}</p><div class='grid'><div class='card' id='cvc'><h3>📄 ${x('رفع السيرة الذاتية','Upload your CV')}</h3><p class='mute'>PDF / Word (≤ 5MB)</p><input type='file' id='cvf' accept='.pdf,.doc,.docx' aria-label='CV' onchange='upCV(this)'></div><div class='card'><h3>🧭 ${x('اكتشاف المواهب','Talent Discovery')}</h3><p class='mute'>${x('معندكش CV؟ جاوب على أسئلة بسيطة ونحدد أنسب شغل ليك.','No CV? Answer a few questions and we find your best-fit work.')}</p><a class='btn' href='#discover' onclick='DS=newDS()'>${x('ابدأ الاكتشاف','Start discovery')}</a></div></div>`};
-function upCV(el){var f=el.files[0];if(!f)return;
- if(!/\.(pdf|docx?)$/i.test(f.name))return toast(x('نوع الملف غير مدعوم ✗','Unsupported file type ✗'));
- if(f.size>5242880)return toast(x('الملف أكبر من 5MB ✗','File exceeds 5MB ✗'));
- var c=document.getElementById('cvc'),old=c.innerHTML;
- c.innerHTML=`<h3>${esc(f.name)}</h3><span class='dots'><span></span><span></span><span></span></span> ${x('جارٍ تحليل السيرة…','Analyzing CV…')}`;
- var fd=new FormData();fd.append('cv',f);
- api('/cv',{method:'POST',body:fd}).then(function(r){CVD=r.cv;toast(x('تم تحليل السيرة وحفظها ✓','CV analyzed and saved ✓'));location.hash='jobs'}).catch(function(e){c.innerHTML=old;toast(em(e))})}
+function upCV(){toast(x('قارئ السيرة الذاتية جارٍ التحميل. أعد المحاولة بعد لحظات.','The CV reader is loading. Try again in a moment.'))}
 V.ai=(function(base){return function(){var b=base();
  if(!CVD)return b+`<div class='card' style='margin-top:16px'><p class='mute'>${x('لم تُرفع سيرة ذاتية بعد.','No CV uploaded yet.')}</p><a class='btn' href='#choose'>${x('ارفع سيرتك','Upload your CV')}</a></div>`;
  return b+`<div class='card' style='margin-top:16px'><h3>${x('مهاراتك المستخرجة من السيرة','Skills extracted from your CV')}</h3><p class='mute'><small>${esc(CVD.filename)}</small></p>`+
@@ -222,9 +199,8 @@ function dAns(k){var o=QS[DS.i][2][k];DS.a.push([DS.i,k]);DS.sc[o[2]]=(DS.sc[o[2
  go()}
 function dSub(k){var T=JC[DS.track],o=T.qs[DS.si][2][k];DS.sa.push([DS.si,k]);DS.ss[o[2]]=(DS.ss[o[2]]||0)+2;DS.ss[o[3]]=(DS.ss[o[3]]||0)+1;DS.si++;
  if(DS.si>=T.qs.length){DS.fin=1;dSubmit();return}go()}
-function dSubmit(){DS.pend=1;DS.local=0;go();
- api('/discover',{method:'POST',body:{answers:DS.a,sub:DS.sa,lang:L}}).then(function(r){DS.res=r;DS.pend=0;toast(x('تم حفظ نتيجتك ✓','Result saved ✓'));go()}).catch(function(e){
-  DS.pend=0;DS.local=1;toast(x('تم حفظ نتيجتك على جهازك ✓','Result saved on this device ✓'));go()})}
+function dSubmit(){DS.pend=0;DS.local=0;go();
+ toast(x('تم حفظ نتيجتك في حسابك المشترك ✓','Your result was saved to your shared account ✓'))}
 function dData(){if(DS.res)return{top:DS.res.top,rank:DS.res.ranking.map(function(r){return[r.key,r.pct]}),n:DS.res.answered,saved:1,job:DS.res.job,jobs:(DS.res.jobs||[]).map(function(j){return[j.key,j.pct]})};
  var s=dSort(),mx=DS.i*2,js=Object.keys(DS.ss||{}).map(function(k){return[k,DS.ss[k]]}).sort(function(a,b){return b[1]-a[1]}),jm=((DS.sa||[]).length*2)||1;
  return{top:s[0][0],rank:s.slice(0,3).map(function(r){return[r[0],Math.round(r[1]/mx*100)]}),n:DS.i,saved:1,job:js.length?js[0][0]:null,jobs:js.slice(0,3).map(function(j){return[j[0],Math.round(j[1]/jm*100)]})}}
@@ -249,11 +225,11 @@ function jobList(){var pk=pick(),q=JF.q.trim().toLowerCase(),out='';
 function jl(){document.getElementById('jl').innerHTML=jobList()}
 V.jobs=function(){return `<h2>${t('jobs')}</h2><input value="${esc(JF.q)}" placeholder="${t('search')}" aria-label="search" oninput="JF.q=this.value;jl()"><div class='chips'><button class='chip ${JF.t?'':'on'}' onclick="JF.t='';go()">${x('الكل','All')}</button>${Object.keys(JC).map(function(k){return `<button class='chip ${JF.t==k?'on':''}' onclick="JF.t='${k}';go()">${x(JC[k].ar,JC[k].en)}</button>`}).join('')}</div><div id='jl'>${jobList()}</div>`};
 var _go=go;go=function(){var h=location.hash.slice(1)||'home';
- if(h=='logout'){(U&&(U.demo||U.local)?Promise.resolve():api('/logout',{method:'POST'})).catch(function(){toast(x('تعذّر الاتصال بالخادم أثناء الخروج','Could not reach the server while signing out'))}).then(function(){try{localStorage.removeItem('lt_sess')}catch(e){}U=null;DS=newDS();CVD=null;cOK=0;document.getElementById('cm').innerHTML='';document.getElementById('cp').classList.remove('open');location.hash='login'});return}
- if(!U&&h!='login'){location.hash='login';return}
+ if(h=='logout'){if(window.LTSignOut)LTSignOut();return}
+ if(!U&&['login','home','how','jobs'].indexOf(h)<0){location.hash='login';return}
  if(U&&(h=='login'||h=='home')){location.hash=['choose','comp','admin'][U.role];return}
  _go();
- var nv=!U?[]:U.role==0?[['choose',x('البداية','Start')],['discover',x('اكتشاف المواهب','Talent Discovery')],['jobs',t('jobs')],['saved',x('المحفوظة','Saved')],['skills',x('المهارات','Skills')],['courses',x('الكورسات','Courses')],['compare',x('المقارنة','Compare')],['road',x('خطتي','Roadmap')],['pers',x('الشخصية','Personality')],['cand',x('لوحتي','Dashboard')],['ai',x('تحليل السيرة','CV analysis')]]:U.role==1?[['comp',t('comp')],['jobs',t('jobs')]]:[['admin',t('admin')]];
+ var nv=!U?[['home',t('home')],['how',t('how')],['jobs',t('jobs')],['login',t('login')]]:U.role==0?[['choose',x('البداية','Start')],['discover',x('اكتشاف المواهب','Talent Discovery')],['jobs',t('jobs')],['saved',x('المحفوظة','Saved')],['skills',x('المهارات','Skills')],['courses',x('الكورسات','Courses')],['compare',x('المقارنة','Compare')],['road',x('خطتي','Roadmap')],['pers',x('الشخصية','Personality')],['cand',x('لوحتي','Dashboard')],['ai',x('تحليل السيرة','CV analysis')]]:U.role==1?[['comp',t('comp')],['jobs',t('jobs')]]:[['admin',t('admin')]];
  if(U)nv.push(['logout','⎋ '+x('خروج','Logout')]);
  document.getElementById('nav').innerHTML=nv.map(function(k){return `<a href='#${k[0]}' class='${R==k[0]?'on':''}'>${k[1]}</a>`}).join('');
  document.getElementById('cb').style.display=U?'':'none';cl()};
@@ -357,13 +333,8 @@ V.ai=(function(b){return function(){var h=b();if(!CVD)return h;var m=cvJobs().sl
  return h+(m.length?'<div class="card" style="margin-top:16px"><h3>'+x('أنسب الوظائف لسيرتك','Best jobs for your CV')+'</h3>'+m.map(function(r){return bar(JB[r.id].t,r.pct,'t')}).join('')+'<a class="btn sm" href="#jobs">'+x('اعرض كل الوظائف المطابقة','See all matched jobs')+'</a></div>':'')}})(V.ai);
 
 /* ---- standalone mode: works without a server ---- */
-function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function hsh(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)+s.length}
-function saveCV(){if(U&&U.email)lsSet('lt_cv_'+U.email.toLowerCase(),CVD)}
-function loadLatest(){return Promise.all([
- api('/discover/latest').then(function(r){if(r.result){DS=newDS();DS.res=r.result;DS.fin=1}}).catch(function(){}),
- api('/cv/latest').then(function(r){CVD=r.cv}).catch(function(){})]).then(function(){if(!CVD&&U&&U.email)CVD=lsGet('lt_cv_'+U.email.toLowerCase(),null)})}
+function saveCV(){if(U&&DBH)svState()}
+function loadLatest(){return Promise.resolve()}
 var SKL=['Python','JavaScript','TypeScript','Java','C++','C#','PHP','Go','Kotlin','Swift','Dart','Flutter','React','React Native','Angular','Vue','HTML','CSS','Node.js','Flask','Django','Laravel','Spring','REST APIs','APIs','GraphQL','SQL','MySQL','PostgreSQL','MongoDB','Oracle','SQLite','Redis','Database','Git','GitHub','Docker','Kubernetes','Linux','AWS','Azure','Google Cloud','Cloud','CI/CD','Testing','Selenium','Postman','Automation','Test cases','Agile','Scrum','Jira','Planning','Project management','Risk management','Communication','Teamwork','Leadership','Excel','Power BI','Tableau','Pandas','NumPy','Statistics','Machine learning','Deep learning','TensorFlow','PyTorch','scikit-learn','ETL','Spark','Airflow','Data pipelines','Dashboards','Reporting','Business analysis','Requirements','Documentation','UML','System analysis','ERP','SAP','Odoo','Figma','Wireframing','Prototyping','User research','UX','UI','Photoshop','Illustrator','Canva','Branding','Typography','Design','SEO','Google Analytics','Keywords','Content writing','Copywriting','Writing','Content','Editing','Social media','Facebook','Instagram','Google Ads','Facebook Ads','Ads','Analytics','Campaigns','PPC','Product management','Roadmap','Cybersecurity','Security','Penetration testing','Firewall','Networking','CCNA','Cisco','Routing','TCP/IP','Troubleshooting','Windows','Help desk','Hardware','Android','iOS','OOP','Algorithms','Kubernetes'];
 var SKA={'بايثون':'Python','جافا سكريبت':'JavaScript','اكسل':'Excel','إكسل':'Excel','قواعد البيانات':'Database','تحليل البيانات':'Statistics','تصميم':'Design','فوتوشوب':'Photoshop','تسويق':'Analytics','كتابة المحتوى':'Content writing','سوشيال ميديا':'Social media','إدارة المشاريع':'Project management','قيادة':'Leadership','تواصل':'Communication','شبكات':'Networking','أمن المعلومات':'Cybersecurity'};
 function extractSkills(raw){var text=String(raw||'').replace(/\s+/g,' '),low=text.toLowerCase(),out=[],seen={};
@@ -386,19 +357,14 @@ function upCV(el){var f=el.files[0];if(!f)return;
  c.innerHTML='<h3>'+esc(f.name)+'</h3><span class="dots"><span></span><span></span><span></span></span> '+x('جارٍ تحليل السيرة…','Analyzing CV…');
  readCV(f).then(function(text){if(String(text).replace(/\s/g,'').length<20)throw new Error('empty');
   CVD={filename:f.name,skills:extractSkills(text)};saveCV();
-  try{var fd=new FormData();fd.append('cv',f);api('/cv',{method:'POST',body:fd}).catch(function(){})}catch(e){}
   toast(CVD.skills.length?x('تم تحليل السيرة ✓ وجدنا '+CVD.skills.length+' مهارة','CV analyzed ✓ found '+CVD.skills.length+' skills'):x('تم قراءة السيرة لكن لم نجد مهارات معروفة','CV read, but no known skills were found'));
   location.hash='jobs'}).catch(function(e){c.innerHTML=old;toast(e&&e.message=='empty'?x('لم نجد نصًا في الملف (ربما صورة ممسوحة) ✗','No text found in the file (maybe a scanned image) ✗'):e&&e.message=='lib'?x('تعذّر تحميل قارئ الملفات، تأكد من الإنترنت ✗','Could not load the file reader, check your internet ✗'):x('تعذّر قراءة الملف ✗','Could not read the file ✗'))})}
-function doLogin(){var e=document.getElementById('le').value.trim(),p=document.getElementById('lp').value,r=+document.getElementById('lr').value;
- if(e.length<3||/\s/.test(e))return toast(x('اسم المستخدم 3 أحرف على الأقل وبدون مسافات ✗','Username needs 3+ characters, no spaces ✗'));
- if(p.length<6)return toast(x('كلمة المرور 6 أحرف على الأقل ✗','Password needs 6+ characters ✗'));
- function enter(role,local){U={email:e,role:role,local:local?1:0};DS=newDS();CVD=null;if(local)lsSet('lt_sess',{email:e,role:role});return loadLatest().then(function(){toast(reg?x('تم إنشاء الحساب ✓','Account created ✓'):x('تم تسجيل الدخول ✓','Signed in ✓'));location.hash=CVD&&role==0?'jobs':['choose','comp','admin'][role]})}
- api(reg?'/register':'/login',{method:'POST',body:{email:e,password:p,role:r}}).then(function(d){if(!d.user)throw new Error('offline');U=d.user;DS=newDS();CVD=null;return loadLatest()}).then(function(){
-  toast(reg?x('تم إنشاء الحساب ✓','Account created ✓'):x('تم تسجيل الدخول ✓','Signed in ✓'));location.hash=['choose','comp','admin'][U.role]}).catch(function(err){
-  if(err&&!err.status){var us=lsGet('lt_users',{}),k=e.toLowerCase();
-   if(reg){if(r==2)return toast(em({message:'admin_forbidden'}));if(us[k])return toast(em({message:'exists'}));us[k]={h:hsh(p),role:r};lsSet('lt_users',us);return enter(r,1)}
-   if(!us[k]||us[k].h!=hsh(p))return toast(em({message:'bad_credentials'}));return enter(us[k].role,1)}
-  else toast(em(err))})}
-(function(){var ss=lsGet('lt_sess',null);
- api('/me').then(function(d){if(d.user){U=d.user}}).catch(function(){}).then(function(){if(!U&&ss&&ss.email){U={email:ss.email,role:ss.role,local:1}}return U?loadLatest():0}).then(function(){addEventListener("hashchange",go);go()})})();
-</script></body></html>
+function doLogin(){toast(x('يتم تحميل خدمة الحسابات. أعد المحاولة بعد لحظات.','Account service is loading. Try again in a moment.'))}
+addEventListener("hashchange",go);go();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="v2.js"></script>
+</body></html>
