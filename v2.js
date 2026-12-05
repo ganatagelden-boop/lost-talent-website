@@ -4,7 +4,7 @@ var EV={},IP={i:0,a:{},r:{}},CO={sel:'',sl:{},cmp:[],dt:'',draft:[]},PS={u:null}
 var DBH=null,UID=null,UNAME='',ISADM=false,PROF={},JOBS={},APPS={},PROFS={},LASTP='',LASTS='',_t1=0,_t2=0,_rr=0,_fe=0;
 var LTAuth=null,LTConfigError='',LTLoadError='',LTUnsubs=[],LTProfileReady=false,LTJobsUnsub=null;
 function PV(){return PROF.visible!==false}
-function dispName(){return UNAME||x('عضو','Member')}
+function dispName(){return (UNAME||x('عضو','Member')).slice(0,60)}
 function stKey(){return 'lt_st_'+String(U&&U.email||'').toLowerCase()}
 function stObj(){return{SV:SV,AP:AP,MS:MS,RM:RM,EV:EV,TT:TT,CO:CO,CVD:CVD,DS:DS,IP:IP}}
 function applySt(s){if(!s)return;SV=s.SV||{};AP=s.AP||{};MS=s.MS||{};RM=s.RM||{};EV=s.EV||{};TT=s.TT||null;CO=Object.assign({sel:'',sl:{},cmp:[],dt:'',draft:[]},s.CO||{});CVD=s.CVD||null;DS=s.DS||newDS();IP=s.IP||{i:0,a:{},r:{}}}

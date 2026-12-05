@@ -164,7 +164,7 @@ document.getElementById("cq").onclick=function(e){var i=e.target.dataset.i;if(i!
 document.getElementById("cg").onclick=function(){var i=document.getElementById("ci");ask(i.value);i.value=""};
 document.getElementById("ci").onkeydown=function(e){if(e.key=="Enter"){ask(this.value);this.value=""}};
 var U=null,reg=0,CVD=null,DS=newDS();
-function newDS(){return{i:0,sc:{},n:0,a:[]}}
+function newDS(){return{i:0,sc:{},n:0,a:[],saved:0}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var EM={invalid_email:['اسم المستخدم 3 أحرف على الأقل وبدون مسافات','Username needs 3+ characters, no spaces'],weak_password:['كلمة المرور 6 أحرف على الأقل','Password needs 6+ characters'],
  exists:['اسم المستخدم مستخدم بالفعل','Username already taken'],bad_credentials:['اسم المستخدم أو كلمة المرور غير صحيحة','Wrong username or password'],
@@ -199,11 +199,13 @@ function dAns(k){var o=QS[DS.i][2][k];DS.a.push([DS.i,k]);DS.sc[o[2]]=(DS.sc[o[2
  go()}
 function dSub(k){var T=JC[DS.track],o=T.qs[DS.si][2][k];DS.sa.push([DS.si,k]);DS.ss[o[2]]=(DS.ss[o[2]]||0)+2;DS.ss[o[3]]=(DS.ss[o[3]]||0)+1;DS.si++;
  if(DS.si>=T.qs.length){DS.fin=1;dSubmit();return}go()}
-function dSubmit(){DS.pend=0;DS.local=0;go();
- toast(x('تم حفظ نتيجتك في حسابك المشترك ✓','Your result was saved to your shared account ✓'))}
-function dData(){if(DS.res)return{top:DS.res.top,rank:DS.res.ranking.map(function(r){return[r.key,r.pct]}),n:DS.res.answered,saved:1,job:DS.res.job,jobs:(DS.res.jobs||[]).map(function(j){return[j.key,j.pct]})};
+function dSubmit(){if(!DBH||!U||!LTProfileReady)return toast(x('سجّل الدخول إلى حساب مضبوط على Firebase لحفظ النتيجة.','Sign in to a Firebase-configured account to save this result.'));
+ DS.pend=1;DS.local=0;LASTS=JSON.stringify(stObj());go();
+ var state=stObj();state.DS=Object.assign({},DS,{pend:0,local:0,saved:1});
+ DBH.collection('data/users/'+UID).doc('state').set(state).then(function(){DS.pend=0;DS.local=0;DS.saved=1;LASTS=JSON.stringify(stObj());toast(x('تم حفظ نتيجتك في حسابك المشترك ✓','Your result was saved to your shared account ✓'));go()}).catch(function(e){DS.pend=0;DS.local=0;DS.saved=0;LASTS='';dberr(e);go()})}
+function dData(){if(DS.res)return{top:DS.res.top,rank:DS.res.ranking.map(function(r){return[r.key,r.pct]}),n:DS.res.answered,saved:DS.saved==1,job:DS.res.job,jobs:(DS.res.jobs||[]).map(function(j){return[j.key,j.pct]})};
  var s=dSort(),mx=DS.i*2,js=Object.keys(DS.ss||{}).map(function(k){return[k,DS.ss[k]]}).sort(function(a,b){return b[1]-a[1]}),jm=((DS.sa||[]).length*2)||1;
- return{top:s[0][0],rank:s.slice(0,3).map(function(r){return[r[0],Math.round(r[1]/mx*100)]}),n:DS.i,saved:1,job:js.length?js[0][0]:null,jobs:js.slice(0,3).map(function(j){return[j[0],Math.round(j[1]/jm*100)]})}}
+ return{top:s[0][0],rank:s.slice(0,3).map(function(r){return[r[0],Math.round(r[1]/mx*100)]}),n:DS.i,saved:DS.saved==1,job:js.length?js[0][0]:null,jobs:js.slice(0,3).map(function(j){return[j[0],Math.round(j[1]/jm*100)]})}}
 function dRes(){
  if(DS.pend)return `<div class='card' style='max-width:640px;margin:auto;text-align:center'><span class='dots'><span></span><span></span><span></span></span> ${x('جارٍ حفظ نتيجتك…','Saving your result…')}</div>`;
  var d=dData(),b=CR[d.top],T=JC[d.top],J=d.job&&JB[d.job];
@@ -255,8 +257,10 @@ function initMS(){if(CVD&&CVD.skills&&!MS.__cv){MS.__cv=1;CVD.skills.forEach(fun
 function allSk(){var a=[];Object.keys(SK).forEach(function(t){SK[t].forEach(function(s){if(a.indexOf(s)<0)a.push(s)})});return a}
 function srch(s){return 'https://www.google.com/search?q='+encodeURIComponent(s+' course for beginners')}
 function jtitle(id){return esc(JB[id].t)}
-function saveJob(id){if(SV[id])delete SV[id];else SV[id]=1;toast(SV[id]?x('تم الحفظ ✓','Saved ✓'):x('تم الحذف من المحفوظة','Removed from saved'));if(document.getElementById('jl'))jl();else go()}
-function applyJob(id){if(AP[id]==null){AP[id]=0;toast(t('saved'))}else toast(x('قدّمت على الوظيفة دي قبل كده','You already applied'))}
+function saveJob(id){if(!U||U.role!=0||!DBH||!LTProfileReady){location.hash='login';return}
+ var had=!!SV[id];if(had)delete SV[id];else SV[id]=1;var state=stObj();LASTS=JSON.stringify(state);
+ DBH.collection('data/users/'+UID).doc('state').set(state).then(function(){toast(SV[id]?x('تم الحفظ ✓','Saved ✓'):x('تم الحذف من المحفوظة','Removed from saved'));if(document.getElementById('jl'))jl();else go()}).catch(function(e){if(had)SV[id]=1;else delete SV[id];LASTS='';dberr(e);go()})}
+function applyJob(id){if(!U){location.hash='login';return}toast(x('هذه أوصاف إرشادية وليست وظائف منشورة. قدّم على الوظائف المنشورة من الشركات أسفل الصفحة.','These are role guides, not job openings. Apply to company-posted roles below.'))}
 function setAP(id,v){AP[id]=+v;go()}
 function cmpJob(id){var i=CP.indexOf(id);if(i>-1){CP.splice(i,1)}else{CP.push(id);if(CP.length>2)CP.shift()}toast(x('اختر وظيفتين من صفحة المقارنة','Pick two jobs on the Compare page'));jl()}
 /* hub */
